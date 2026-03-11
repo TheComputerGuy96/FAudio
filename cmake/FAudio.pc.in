@@ -10,4 +10,5 @@ Version: @LIB_VERSION@
 @PC_REQUIRES_PRIVATE@
 
 Libs: -L${libdir} -l@PROJECT_NAME@
+Requires:@FAUDIO_GSTREAMER_DEPS@
 Cflags: -I${includedir} @PLATFORM_CFLAGS@

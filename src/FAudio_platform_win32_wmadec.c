@@ -2,7 +2,7 @@
 
 #include "FAudio_internal.h"
 
-#ifdef HAVE_WMADEC
+#if defined(HAVE_WMADEC) && !defined(HAVE_GSTREAMER)
 
 #include <stddef.h>
 
@@ -603,7 +603,7 @@ void FAudio_WMADEC_end_buffer(FAudioSourceVoice *voice)
 	LOG_FUNC_EXIT(voice->audio)
 }
 
-#else /* HAVE_WMADEC */
+#elif !defined(HAVE_GSTREAMER)
 
 void decode_wma(FAudioVoice *voice, struct queued_buffer *buffer, float *dst, uint32_t sample_count)
 {
@@ -613,4 +613,4 @@ void decode_wma(FAudioVoice *voice, struct queued_buffer *buffer, float *dst, ui
 	LOG_FUNC_EXIT(voice->audio)
 }
 
-#endif /* HAVE_WMADEC */
+#endif /* defined(HAVE_WMADEC) && !defined(HAVE_GSTREAMER) */

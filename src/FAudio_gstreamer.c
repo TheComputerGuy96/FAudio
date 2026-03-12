@@ -304,9 +304,9 @@ static int FAudio_WMADEC_DecodeBlock(FAudioVoice *voice, FAudioBuffer *buffer, u
 	return wmadec->blockSizes[block] != (size_t) -1;
 }
 
-static void FAudio_INTERNAL_DecodeGSTREAMER(
+void decode_wma(
 	FAudioVoice *voice,
-	FAudioBuffer *buffer,
+	struct queued_buffer *buffer,
 	float *decodeCache,
 	uint32_t samples
 ) {
@@ -323,8 +323,8 @@ static void FAudio_INTERNAL_DecodeGSTREAMER(
 	}
 	else
 	{
-		blockCount = voice->src.bufferList->bufferWMA.PacketCount;
-		maxBytes = voice->src.bufferList->bufferWMA.pDecodedPacketCumulativeBytes[blockCount - 1];
+		blockCount = buffer->bufferWMA.PacketCount;
+		maxBytes = buffer->bufferWMA.pDecodedPacketCumulativeBytes[blockCount - 1];
 	}
 
 	LOG_FUNC_ENTER(voice->audio)
@@ -347,7 +347,7 @@ decode:
 		/* decode to get real size */
 		if (wmadec->blockSizes[curBlock] == (size_t)-1)
 		{
-			if (!FAudio_WMADEC_DecodeBlock(voice, buffer, curBlock, availableBytes))
+			if (!FAudio_WMADEC_DecodeBlock(voice, &buffer->buffer, curBlock, availableBytes))
 			{
 				error = 1;
 				goto done;
@@ -359,7 +359,7 @@ decode:
 			/* ensure curBlock is decoded in either slot */
 			if (wmadec->curBlock != curBlock && wmadec->prevBlock != curBlock)
 			{
-				if (!FAudio_WMADEC_DecodeBlock(voice, buffer, curBlock, availableBytes))
+				if (!FAudio_WMADEC_DecodeBlock(voice, &buffer->buffer, curBlock, availableBytes))
 				{
 					error = 1;
 					goto done;
@@ -813,7 +813,6 @@ uint32_t FAudio_WMADEC_init(FAudioSourceVoice *pSourceVoice, uint32_t type)
 	}
 
 	pSourceVoice->src.wmadec = result;
-	pSourceVoice->src.decode = FAudio_INTERNAL_DecodeGSTREAMER;
 
 	if (FAudio_GSTREAMER_CheckForBusErrors(pSourceVoice))
 	{

@@ -181,7 +181,7 @@ if(GSTREAMER)
 	set(FAUDIO_GSTREAMER_DEPS " gstreamer-app-1.0 gstreamer-audio-1.0")
 
 	# Add the extra definition...
-	target_compile_definitions(FAudio PRIVATE HAVE_WMADEC=1 HAVE_GSTREAMER=1)
+	target_compile_definitions(${target} PRIVATE HAVE_WMADEC=1 HAVE_GSTREAMER=1)
 
 	# Find GStreamer
 	find_package(PkgConfig)
@@ -190,12 +190,12 @@ if(GSTREAMER)
 	pkg_check_modules(GSTAPP REQUIRED gstreamer-app-1.0>=1.9.2)
 
 	# Include/Link GStreamer...
-	target_include_directories(FAudio PRIVATE
+	target_include_directories(${target} PRIVATE
 		${GST_INCLUDE_DIRS}
 		${GSTAUDIO_INCLUDE_DIRS}
 		${GSTAPP_INCLUDE_DIRS}
 	)
-	target_link_libraries(FAudio PRIVATE
+	target_link_libraries(${target} PRIVATE
             ${GST_LDFLAGS}
             ${GSTAUDIO_LDFLAGS}
             ${GSTAPP_LDFLAGS}
